@@ -2,6 +2,7 @@
 import express from 'express'
 const Router = express.Router;
 const courseRouter = Router();
+import { courseModel } from '../db.js';
 
 courseRouter.get("/preview", (req ,res) => {
   res.json({

@@ -2,6 +2,7 @@
 import express from 'express'
 const Router = express.Router;
 const adminRouter = Router();
+import { adminModel } from '../db.js';
 
 
 adminRouter.post("/signup", (req , res) => {

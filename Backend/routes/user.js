@@ -1,6 +1,7 @@
 
 import express from 'express'
 const Router = express.Router;
+import { userModel } from '../db.js';
 const userRouter = Router(); // userRouter is router which is used to create endpoints and expose them to the client so it can send http req to all the rou
 
   userRouter.post("/signup", (req , res) => {
