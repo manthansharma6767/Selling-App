@@ -2,17 +2,33 @@
 import express from 'express'
 const Router = express.Router;
 const courseRouter = Router();
-import { courseModel } from '../db.js';
+import { courseModel,purchaseModel } from '../db.js';
+import { adminMiddleware } from '../middlewares/admin.js';
 
-courseRouter.get("/preview", (req ,res) => {
+courseRouter.get("/preview", adminMiddleware,async (req, res) => {
+
+  const adminId = req.adminId;
+
+  const course = await courseModel.create({
+    title ,description, price , imageUrl ,adminId
+  })
+
   res.json({
-    message : "Courses!!!"
+    message: "Courses created!!!",
+    courseId: course._id
   })
 })
 
-courseRouter.post("/purchased", (req ,res) => {
+courseRouter.post("/purchased", (req, res) => {
+
+  const userId = req.body.userID;
+  const courseId = req.body.courseId
+
+  const purchaseCourse = purchaseModel.create({ userId, courseId })
+
   res.json({
-    message : "Purchased Courses of the user !!!"
+    message: "course purchased",
+    purchaseCourse
   })
 })
 

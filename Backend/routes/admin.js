@@ -1,11 +1,10 @@
-
-import express from 'express'
+import express from "express";
 const Router = express.Router;
 const adminRouter = Router();
-import { adminModel } from '../db.js';
+import { adminModel, courseModel } from "../db.js";
+import admin from "../middlewares/admin.js";
 
-
-adminRouter.post("/signup",async (req , res) => {
+adminRouter.post("/signup", async (req, res) => {
   const { email, password, firstName, lastName } = req.body;
 
   try {
@@ -23,7 +22,7 @@ adminRouter.post("/signup",async (req , res) => {
       email,
       hashedPassword,
       firstName,
-      lastName
+      lastName,
     });
 
     res.json({
@@ -32,57 +31,86 @@ adminRouter.post("/signup",async (req , res) => {
   } catch (err) {
     res.status(500).json({ message: "Error signing up" });
   }
-})
+});
 
-adminRouter.post("/signin",async (req , res) => {
+adminRouter.post("/signin", async (req, res) => {
   const { email, password } = req.body;
 
   try {
-    const admin = await adminModel.findOne({ email })
+    const admin = await adminModel.findOne({ email });
 
     if (!admin) {
       res.status(403).json({ message: "User Doesnt exists" });
     }
 
-    let passwordMatch = bcrypt.compare(password, admin.password)
+    let passwordMatch = bcrypt.compare(password, admin.password);
 
     if (!passwordMatch) {
-      res.status(403).json({message : "Password is Wrong"})
+      res.status(403).json({ message: "Password is Wrong" });
     }
 
-    let token = jwt.sign({
-       id: admin._id // <==== this is payload 
-    },  process.env.JWT_SECRET) // <==== this is secret key  for user
-
-    res.json(
+    let token = jwt.sign(
       {
-        message: "signin in done !!!",
-        token
-      }
-    )
+        id: admin._id, // <==== this is payload
+      },
+      process.env.JWT_SECRET,
+    ); // <==== this is secret key  for user
 
+    res.json({
+      message: "signin in done !!!",
+      token,
+    });
   } catch (err) {
     res.status(500).json({ message: "Error signing in" });
   }
-})
+});
 
-adminRouter.post("/create", (req , res) => {
+adminRouter.post("/create", admin, (req, res) => {
+  const adminId = req.adminId;
+
+  const { title, description, imageUrl, price } = req.body;
+
+  const course = courseModel.create({
+    title,
+    description,
+    imageUrl,
+    price,
+    adminId,
+  });
+
   res.json({
-    message : "purchased !!"
-  })
-})
+    message: "Created !!",
+    courseID: course._id,
+  });
+});
 
-adminRouter.put("/update", (req , res) => {
+adminRouter.put("/update", admin , async (req, res) => {
+
+  const adminId = req.adminId;
+  const { title, description, imageUrl, price } = req.body;
+
+  const course = await courseModel.updateOne({ id: course._id ,adminId}, {
+    title, description, imageUrl, price 
+  })
+  
   res.json({
-    message : "purchased !!"
-  })
-})
+    message: "Updated !!",
+    course
+  });
+}); 
 
-adminRouter.get("/courses", (req , res) => {
+adminRouter.get("/courses",admin ,async (req, res) => {
+  const adminId = req.adminId;
+  const { title, description, imageUrl, price } = req.body;
+
+  const course = await courseModel.updateOne({ id: course._id ,adminId}, {
+    title, description, imageUrl, price 
+  })
+  
   res.json({
-    message : "purchased !!"
+    message: "Updated !!",
+    courseId: course._id
   })
-})
+});
 
-
-export {adminRouter}
+export { adminRouter };
