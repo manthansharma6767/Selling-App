@@ -21,7 +21,6 @@ async function main() {
   try {
     await mongoose.connect(process.env.MONGO_URI);
     console.log("Connected to MongoDB");
-
     app.listen(3000, () => {
       console.log("Server running on port 3000");
     });
